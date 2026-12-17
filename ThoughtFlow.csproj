@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>ThoughtFlow</AssemblyName>
+    <RootNamespace>ThoughtFlow</RootNamespace>
+    <ApplicationIcon>Assets\ThoughtFlow.ico</ApplicationIcon>
+    <Version>1.1.0</Version>
+    <Product>ThoughtFlow</Product>
+    <Description>A calm local thinking companion powered by Ollama.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\ThoughtFlow.ico" />
+  </ItemGroup>
+
+  <!-- The test project and tool folders live inside this folder; keep them out of the app build. -->
+  <ItemGroup>
+    <Compile Remove="tests\**;artifacts\**;publish*\**;.dotnet-home\**" />
+    <Page Remove="tests\**;artifacts\**;publish*\**;.dotnet-home\**" />
+    <None Remove="tests\**;artifacts\**;publish*\**;.dotnet-home\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ThoughtFlow.Tests" />
+  </ItemGroup>
+</Project>

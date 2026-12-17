@@ -1,0 +1,16 @@
+# Build output
+bin/
+obj/
+publish/
+publish-*/
+*.user
+.vs/
+
+# Local tooling and review screenshots
+.dotnet-home/
+artifacts/
+
+# Personal data: never commit chat history or recovery copies
+Chats/
+*.recovery-*
+*.pfx

@@ -1,0 +1,355 @@
+<Window x:Class="ThoughtFlow.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ThoughtFlow"
+        Icon="Assets/ThoughtFlow.ico"
+        Title="ThoughtFlow" Height="820" Width="1280" MinHeight="620" MinWidth="900"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource WindowBackground}"
+        FontFamily="Segoe UI Variable Text" TextElement.Foreground="{StaticResource PrimaryText}" KeyDown="Window_KeyDown"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <Window.Resources>
+    <Style x:Key="AppContextMenu" TargetType="ContextMenu">
+      <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="Background" Value="{StaticResource SurfaceRaised}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource SeparatorStrong}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="4"/><Setter Property="FontFamily" Value="Segoe UI Variable Text"/>
+      <Setter Property="MinWidth" Value="168"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ContextMenu">
+        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}"><ItemsPresenter/></Border>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="AppMenuItem" TargetType="MenuItem">
+      <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/><Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Padding" Value="10,8"/><Setter Property="FontSize" Value="13"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="MenuItem">
+        <Border x:Name="ItemSurface" Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+          <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <ContentPresenter Grid.Column="0" ContentSource="Icon" VerticalAlignment="Center"/>
+            <ContentPresenter Grid.Column="1" ContentSource="Header" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+          </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="ItemSurface" Property="Background" Value="{StaticResource SurfaceHover}"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="ItemSurface" Property="Opacity" Value="0.45"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="TextBox" BasedOn="{StaticResource InputBox}"/>
+
+    <!-- Starter card on the welcome screen -->
+    <Style x:Key="ThinkingCard" TargetType="Button" BasedOn="{StaticResource QuietButton}">
+      <Setter Property="Background" Value="{StaticResource Surface}"/><Setter Property="BorderBrush" Value="{StaticResource Separator}"/>
+      <Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="18,16"/><Setter Property="MinHeight" Value="112"/><Setter Property="Margin" Value="6"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="VerticalContentAlignment" Value="Top"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Grid>
+          <Border x:Name="CardSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+          </Border>
+          <Border x:Name="FocusRing" BorderBrush="{StaticResource Accent}" BorderThickness="2" CornerRadius="12" Visibility="Collapsed" IsHitTestVisible="False"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="CardSurface" Property="Background" Value="{StaticResource SurfaceRaised}"/><Setter TargetName="CardSurface" Property="BorderBrush" Value="{StaticResource SeparatorStrong}"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="CardSurface" Property="Background" Value="{StaticResource SurfaceHover}"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="FocusRing" Property="Visibility" Value="Visible"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <!-- Sidebar conversation row: accent pill marks the open chat -->
+    <Style x:Key="ConversationRow" TargetType="ListBoxItem">
+      <Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0,1"/>
+      <Setter Property="Background" Value="Transparent"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+        <Grid>
+          <Border x:Name="RowSurface" Background="{TemplateBinding Background}" CornerRadius="7">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+          </Border>
+          <Border x:Name="SelectedPill" Width="3" Height="16" CornerRadius="1.5" Background="{StaticResource Accent}" HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Collapsed"/>
+          <Border x:Name="FocusRing" BorderBrush="{StaticResource Accent}" BorderThickness="2" CornerRadius="7" Visibility="Collapsed" IsHitTestVisible="False"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="RowSurface" Property="Background" Value="{StaticResource SurfaceHover}"/></Trigger>
+          <Trigger Property="IsSelected" Value="True"><Setter TargetName="RowSurface" Property="Background" Value="{StaticResource SurfaceHover}"/><Setter TargetName="SelectedPill" Property="Visibility" Value="Visible"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="FocusRing" Property="Visibility" Value="Visible"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style x:Key="PromptShell" TargetType="Border">
+      <Setter Property="Background" Value="{StaticResource Surface}"/><Setter Property="BorderBrush" Value="{StaticResource Separator}"/>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{StaticResource SeparatorStrong}"/></Trigger>
+        <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <Geometry x:Key="BrandMark">M 4,15 C 6,6 12,3 18,5 C 15,7 14,10 14,13 C 11,11 8,12 4,15 Z</Geometry>
+  </Window.Resources>
+
+  <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition x:Name="SidebarColumn" Width="272"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+
+    <!-- ===== Sidebar ===== -->
+    <Border x:Name="SidebarPanel" Grid.Column="0" Background="{StaticResource SidebarBackground}" BorderBrush="{StaticResource Separator}" BorderThickness="0,0,1,0">
+      <Grid Margin="12,0,12,12">
+        <Grid.RowDefinitions><RowDefinition Height="56"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
+          <Border Width="30" Height="30" CornerRadius="9" Background="{StaticResource AccentSurface}">
+            <Canvas Width="20" Height="20"><Path Data="{StaticResource BrandMark}" Fill="{StaticResource Accent}"/><Ellipse Width="4" Height="4" Fill="{StaticResource PrimaryText}" Canvas.Left="15" Canvas.Top="3.5"/></Canvas>
+          </Border>
+          <TextBlock Text="ThoughtFlow" FontFamily="Segoe UI Variable Display" FontSize="15" FontWeight="SemiBold" Margin="10,0,0,1" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <Button x:Name="NewChatButton" Grid.Row="1" Click="NewChat_Click" Style="{StaticResource SecondaryButton}" HorizontalContentAlignment="Left" Padding="12,9" Margin="0,4,0,0" ToolTip="New conversation" AutomationProperties.Name="Start a new conversation">
+          <DockPanel LastChildFill="True">
+            <TextBlock DockPanel.Dock="Left" Text="&#xE710;" Style="{StaticResource IconGlyph}" FontSize="14" Foreground="{StaticResource Accent}"/>
+            <TextBlock Text="New conversation" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"/>
+          </DockPanel>
+        </Button>
+
+        <!-- Search chats (titles and message text) -->
+        <Grid Grid.Row="2" Margin="0,10,0,0">
+          <TextBox x:Name="SearchBox" Padding="34,8,32,8" MinHeight="36" FontSize="13" TextChanged="SearchBox_TextChanged" KeyDown="SearchBox_KeyDown" AutomationProperties.Name="Search chats" ToolTip="Search titles and messages"/>
+          <TextBlock Text="&#xE721;" Style="{StaticResource IconGlyph}" FontSize="13" Foreground="{StaticResource TertiaryText}" HorizontalAlignment="Left" Margin="12,0,0,0" IsHitTestVisible="False"/>
+          <TextBlock x:Name="SearchPlaceholder" Text="Search chats" FontSize="13" Foreground="{StaticResource TertiaryText}" VerticalAlignment="Center" Margin="36,0,0,0" IsHitTestVisible="False"/>
+          <Button x:Name="ClearSearchButton" Content="&#xE711;" Style="{StaticResource IconButton}" FontSize="10" Width="26" Height="26" MinHeight="26" HorizontalAlignment="Right" Margin="0,0,5,0" Visibility="Collapsed" ToolTip="Clear search (Esc)" AutomationProperties.Name="Clear search" Click="ClearSearch_Click"/>
+        </Grid>
+
+        <Grid Grid.Row="3" Margin="6,16,0,6">
+          <TextBlock x:Name="ConversationHeading" Text="Chats" Style="{StaticResource EyebrowText}" VerticalAlignment="Center"/>
+          <Button x:Name="ArchiveViewButton" Click="ArchiveView_Click" Style="{StaticResource QuietButton}" Padding="8,4" MinHeight="28" FontSize="12" HorizontalAlignment="Right" ToolTip="Switch between active and archived chats" AutomationProperties.Name="Show archived conversations">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE7B8;" Style="{StaticResource IconGlyph}" FontSize="12" Margin="0,0,6,0"/><TextBlock x:Name="ArchiveViewLabel" Text="Archived"/></StackPanel>
+          </Button>
+        </Grid>
+
+        <Grid Grid.Row="4">
+          <ListBox x:Name="ConversationList" Background="Transparent" BorderThickness="0" SelectionChanged="ConversationList_SelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemContainerStyle="{StaticResource ConversationRow}" AutomationProperties.Name="Conversations">
+            <ListBox.ItemTemplate><DataTemplate>
+              <Grid Margin="12,7,4,7"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,6,0">
+                  <TextBlock Text="{Binding Title}" Foreground="{StaticResource PrimaryText}" FontSize="13" TextTrimming="CharacterEllipsis" FlowDirection="{Binding Title, Converter={StaticResource TextDirection}}"/>
+                  <TextBlock Text="{Binding UpdatedLabel}" Foreground="{StaticResource TertiaryText}" FontSize="11" Margin="0,2,0,0"/>
+                </StackPanel>
+                <Button x:Name="RowMenuButton" Grid.Column="1" Content="&#xE712;" Style="{StaticResource IconButton}" Width="30" Height="30" MinHeight="30" FontSize="14" Tag="{Binding}" ToolTip="Conversation actions" AutomationProperties.Name="Conversation actions" Opacity="0" Click="ConversationMenu_Click">
+                  <Button.ContextMenu><ContextMenu Style="{StaticResource AppContextMenu}">
+                    <MenuItem Header="Rename" Style="{StaticResource AppMenuItem}" Click="RenameConversation_Click"><MenuItem.Icon><TextBlock Text="&#xE70F;" FontFamily="Segoe Fluent Icons" Foreground="{StaticResource SecondaryText}" FontSize="14"/></MenuItem.Icon></MenuItem>
+                    <MenuItem Header="Archive" Style="{StaticResource AppMenuItem}" Click="ArchiveConversation_Click"><MenuItem.Icon><TextBlock Text="&#xE7B8;" FontFamily="Segoe Fluent Icons" Foreground="{StaticResource SecondaryText}" FontSize="14"/></MenuItem.Icon></MenuItem>
+                    <MenuItem Header="Export…" Style="{StaticResource AppMenuItem}" Click="ExportConversation_Click"><MenuItem.Icon><TextBlock Text="&#xEDE1;" FontFamily="Segoe Fluent Icons" Foreground="{StaticResource SecondaryText}" FontSize="14"/></MenuItem.Icon></MenuItem>
+                    <Separator><Separator.Template><ControlTemplate TargetType="Separator"><Border Height="1" Background="{StaticResource Separator}" Margin="6,4"/></ControlTemplate></Separator.Template></Separator>
+                    <MenuItem Header="Delete" Style="{StaticResource AppMenuItem}" Click="DeleteConversation_Click" Foreground="{StaticResource Danger}"><MenuItem.Icon><TextBlock Text="&#xE74D;" FontFamily="Segoe Fluent Icons" Foreground="{StaticResource Danger}" FontSize="14"/></MenuItem.Icon></MenuItem>
+                  </ContextMenu></Button.ContextMenu>
+                </Button>
+              </Grid>
+              <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"><Setter TargetName="RowMenuButton" Property="Opacity" Value="1"/></DataTrigger>
+                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"><Setter TargetName="RowMenuButton" Property="Opacity" Value="1"/></DataTrigger>
+                <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"><Setter TargetName="RowMenuButton" Property="Opacity" Value="1"/></DataTrigger>
+              </DataTemplate.Triggers>
+            </DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+          <StackPanel x:Name="ConversationEmpty" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20">
+            <TextBlock Text="&#xE8BD;" Style="{StaticResource IconGlyph}" FontSize="22" Foreground="{StaticResource TertiaryText}" Margin="0,0,0,10"/>
+            <TextBlock x:Name="ConversationEmptyTitle" Text="No chats here yet" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource SecondaryText}" HorizontalAlignment="Center"/>
+            <TextBlock x:Name="ConversationEmptyHint" Text="Start a conversation and it will appear here." Style="{StaticResource HelperText}" TextAlignment="Center" Margin="0,4,0,0"/>
+          </StackPanel>
+        </Grid>
+
+        <!-- Local AI status -->
+        <Border Grid.Row="5" Background="{StaticResource Surface}" BorderBrush="{StaticResource Separator}" BorderThickness="1" CornerRadius="10" Padding="12,10,8,8" Margin="0,10,0,0">
+          <StackPanel>
+            <DockPanel LastChildFill="True">
+              <Ellipse x:Name="StatusDot" DockPanel.Dock="Left" Width="8" Height="8" Fill="{StaticResource StatusWarning}" VerticalAlignment="Center"/>
+              <TextBlock x:Name="ConnectionText" Text="Checking Ollama…" FontSize="13" FontWeight="SemiBold" Margin="9,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+            <TextBlock x:Name="ModelText" Text="Model: llama3.2" FontSize="12" Foreground="{StaticResource TertiaryText}" Margin="17,3,0,0" TextTrimming="CharacterEllipsis"/>
+            <Button Click="Setup_Click" Style="{StaticResource QuietButton}" HorizontalAlignment="Left" Padding="8,5" MinHeight="28" Margin="9,6,0,0" FontSize="12" Foreground="{StaticResource Accent}" AutomationProperties.Name="Connection settings">
+              <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE703;" Style="{StaticResource IconGlyph}" FontSize="12" Margin="0,0,7,0"/><TextBlock Text="Connection settings"/></StackPanel>
+            </Button>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+
+    <!-- ===== Main column ===== -->
+    <Grid Grid.Column="1">
+      <Grid.RowDefinitions><RowDefinition Height="56"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+
+      <!-- Top bar: sidebar toggle, open tabs, status, settings -->
+      <Border Grid.Row="0" BorderBrush="{StaticResource Separator}" BorderThickness="0,0,0,1">
+        <DockPanel LastChildFill="True" Margin="10,0,12,0">
+          <Button x:Name="ToggleSidebarButton" DockPanel.Dock="Left" Content="&#xE700;" Style="{StaticResource IconButton}" ToolTip="Hide conversations (Ctrl+B)" AutomationProperties.Name="Hide conversations" Click="ToggleSidebar_Click" VerticalAlignment="Center"/>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button x:Name="StatusPill" Style="{StaticResource QuietButton}" Background="{StaticResource Surface}" BorderBrush="{StaticResource Separator}" BorderThickness="1" Padding="10,4" MinHeight="28" Margin="12,0,6,0" VerticalAlignment="Center" Click="StatusPill_Click" ToolTip="Click to check the connection again" AutomationProperties.Name="Ollama status. Click to check again">
+              <StackPanel Orientation="Horizontal">
+                <Ellipse x:Name="TopStatusDot" Width="7" Height="7" Fill="{StaticResource StatusWarning}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="TopConnectionText" Text="Connecting to Ollama" FontSize="12" VerticalAlignment="Center" Margin="7,0,0,0"/>
+              </StackPanel>
+            </Button>
+            <Button Content="&#xE713;" Style="{StaticResource IconButton}" Click="AppSettings_Click" ToolTip="ThoughtFlow settings" AutomationProperties.Name="ThoughtFlow settings"/>
+          </StackPanel>
+          <Rectangle DockPanel.Dock="Left" Width="1" Height="20" Fill="{StaticResource Separator}" Margin="8,0" VerticalAlignment="Center"/>
+          <Button DockPanel.Dock="Left" Content="&#xE710;" Style="{StaticResource IconButton}" FontSize="14" Click="NewChat_Click" Margin="0,0,6,0" ToolTip="New chat tab" AutomationProperties.Name="New chat tab" VerticalAlignment="Center"/>
+          <ScrollViewer x:Name="ChatTabScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" CanContentScroll="False" PreviewMouseWheel="ChatTabScroll_MouseWheel" VerticalAlignment="Center">
+            <ItemsControl x:Name="ChatTabs" AutomationProperties.Name="Open chats">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate><DataTemplate>
+                <Grid Margin="0,0,4,0">
+                  <Border x:Name="TabSurface" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="8">
+                    <Grid Width="196" Height="34"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                      <Button x:Name="TabButton" Tag="{Binding}" Click="ChatTab_Click" Style="{StaticResource QuietButton}" Background="Transparent" FontSize="13" Padding="12,0,4,0" HorizontalContentAlignment="Left" ToolTip="{Binding Title}" AutomationProperties.Name="{Binding Title}">
+                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FlowDirection="{Binding Title, Converter={StaticResource TextDirection}}"/>
+                      </Button>
+                      <Button Grid.Column="1" Content="&#xE711;" Tag="{Binding}" Click="CloseChatTab_Click" Style="{StaticResource IconButton}" FontSize="10" Width="26" Height="26" MinHeight="26" Margin="0,0,4,0" ToolTip="Close tab" AutomationProperties.Name="Close conversation tab"/>
+                    </Grid>
+                  </Border>
+                  <Border x:Name="ActiveLine" Height="2" Width="16" CornerRadius="1" Background="{StaticResource Accent}" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="12,0,0,1" Visibility="Collapsed"/>
+                </Grid>
+                <DataTemplate.Triggers>
+                  <DataTrigger Binding="{Binding IsActiveTab}" Value="True">
+                    <Setter TargetName="TabSurface" Property="Background" Value="{StaticResource SurfaceRaised}"/>
+                    <Setter TargetName="TabSurface" Property="BorderBrush" Value="{StaticResource Separator}"/>
+                    <Setter TargetName="TabButton" Property="Foreground" Value="{StaticResource PrimaryText}"/>
+                    <Setter TargetName="ActiveLine" Property="Visibility" Value="Visible"/>
+                  </DataTrigger>
+                </DataTemplate.Triggers>
+              </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+
+      <!-- Conversation -->
+      <Grid x:Name="ChatArea" Grid.Row="1">
+        <ScrollViewer x:Name="MessageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl x:Name="MessageList" MaxWidth="760" Margin="32,32,32,16" HorizontalAlignment="Stretch">
+            <ItemsControl.ItemTemplate><DataTemplate>
+              <Grid x:Name="MessageRoot" Margin="0,0,0,22" Background="Transparent">
+                <!-- Assistant reply: Markdown, selectable, with a copy action -->
+                <StackPanel x:Name="AssistantRow">
+                  <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <Border Width="24" Height="24" CornerRadius="7" Background="{StaticResource AccentSurface}">
+                      <Canvas Width="16" Height="16"><Canvas.RenderTransform><ScaleTransform ScaleX="0.8" ScaleY="0.8"/></Canvas.RenderTransform><Path Data="{StaticResource BrandMark}" Fill="{StaticResource Accent}"/></Canvas>
+                    </Border>
+                    <TextBlock Text="ThoughtFlow" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource SecondaryText}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                  </StackPanel>
+                  <Border x:Name="Bubble" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" CornerRadius="10" Padding="0" Margin="32,0,0,0">
+                    <RichTextBox x:Name="AnswerText" Style="{StaticResource ReadingPane}" local:MarkdownView.Text="{Binding Content}" AutomationProperties.Name="ThoughtFlow reply"/>
+                  </Border>
+                  <StackPanel x:Name="ReplyActions" Orientation="Horizontal" Margin="24,4,0,0" Opacity="0">
+                    <Button Tag="{Binding}" Click="CopyMessage_Click" Style="{StaticResource QuietButton}" FontSize="12" Padding="8,4" MinHeight="28" ToolTip="Copy this reply" AutomationProperties.Name="Copy reply">
+                      <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8C8;" Style="{StaticResource IconGlyph}" FontSize="12" Margin="0,0,6,0"/><TextBlock Text="Copy"/></StackPanel>
+                    </Button>
+                  </StackPanel>
+                </StackPanel>
+                <!-- Your message -->
+                <Border x:Name="UserBubble" Visibility="Collapsed" HorizontalAlignment="Right" Margin="96,0,0,0" Background="{StaticResource AccentSurface}" CornerRadius="16,16,4,16" Padding="16,11">
+                  <TextBox Style="{StaticResource SelectableText}" Text="{Binding Content, Mode=OneWay}" FontSize="15" FlowDirection="{Binding Content, Converter={StaticResource TextDirection}}" AutomationProperties.Name="Your message"/>
+                </Border>
+              </Grid>
+              <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsUser}" Value="True">
+                  <Setter TargetName="AssistantRow" Property="Visibility" Value="Collapsed"/>
+                  <Setter TargetName="UserBubble" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <Trigger SourceName="MessageRoot" Property="IsMouseOver" Value="True"><Setter TargetName="ReplyActions" Property="Opacity" Value="1"/></Trigger>
+                <Trigger SourceName="MessageRoot" Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="ReplyActions" Property="Opacity" Value="1"/></Trigger>
+                <DataTrigger Binding="{Binding IsStreaming}" Value="True"><Setter TargetName="ReplyActions" Property="Visibility" Value="Hidden"/></DataTrigger>
+                <DataTrigger Binding="{Binding IsError}" Value="True">
+                  <Setter TargetName="Bubble" Property="Background" Value="{StaticResource DangerSurface}"/>
+                  <Setter TargetName="Bubble" Property="BorderBrush" Value="#6B403A"/>
+                  <Setter TargetName="Bubble" Property="BorderThickness" Value="1"/>
+                  <Setter TargetName="Bubble" Property="Padding" Value="14,10"/>
+                  <Setter TargetName="AnswerText" Property="Foreground" Value="{StaticResource Danger}"/>
+                  <Setter TargetName="ReplyActions" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+              </DataTemplate.Triggers>
+            </DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Welcome / empty conversation -->
+        <ScrollViewer x:Name="WelcomeScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="{Binding Visibility, ElementName=WelcomePanel}">
+          <StackPanel x:Name="WelcomePanel" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="740" Margin="32,24">
+            <Border Width="48" Height="48" CornerRadius="14" Background="{StaticResource AccentSurface}" HorizontalAlignment="Left" Margin="6,0,0,20">
+              <Canvas Width="21" Height="21"><Path Data="{StaticResource BrandMark}" Fill="{StaticResource Accent}"/><Ellipse Width="4" Height="4" Fill="{StaticResource PrimaryText}" Canvas.Left="15" Canvas.Top="3.5"/></Canvas>
+            </Border>
+            <TextBlock Text="What’s on your mind?" Style="{StaticResource PageTitleText}" FontSize="30" Margin="6,0,0,0"/>
+            <TextBlock Text="Pick a way in, or just start writing below. ThoughtFlow takes it one step at a time, and everything stays on this device." TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}" FontSize="15" LineHeight="23" Margin="6,8,6,24"/>
+            <UniformGrid Columns="2">
+              <Button Style="{StaticResource ThinkingCard}" Tag="problem" Click="GuidedCard_Click" AutomationProperties.Name="Understand a problem">
+                <StackPanel>
+                  <Border Width="34" Height="34" CornerRadius="9" Background="{StaticResource AccentSurface}" HorizontalAlignment="Left"><TextBlock Text="&#xE9CE;" Style="{StaticResource IconGlyph}" FontSize="16" Foreground="{StaticResource Accent}"/></Border>
+                  <TextBlock Text="Understand a problem" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource PrimaryText}" Margin="0,14,0,0"/>
+                  <TextBlock Text="Separate facts from guesses and find the real question." Style="{StaticResource HelperText}" FontSize="13" LineHeight="19" Foreground="{StaticResource SecondaryText}" Margin="0,4,0,0"/>
+                </StackPanel>
+              </Button>
+              <Button Style="{StaticResource ThinkingCard}" Tag="decision" Click="GuidedCard_Click" AutomationProperties.Name="Compare possible paths">
+                <StackPanel>
+                  <Border Width="34" Height="34" CornerRadius="9" Background="{StaticResource AccentSurface}" HorizontalAlignment="Left"><TextBlock Text="&#xE8AB;" Style="{StaticResource IconGlyph}" FontSize="16" Foreground="{StaticResource Accent}"/></Border>
+                  <TextBlock Text="Compare possible paths" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource PrimaryText}" Margin="0,14,0,0"/>
+                  <TextBlock Text="Weigh options, tradeoffs and what matters most to you." Style="{StaticResource HelperText}" FontSize="13" LineHeight="19" Foreground="{StaticResource SecondaryText}" Margin="0,4,0,0"/>
+                </StackPanel>
+              </Button>
+              <Button Style="{StaticResource ThinkingCard}" Tag="idea" Click="GuidedCard_Click" AutomationProperties.Name="Explore an idea">
+                <StackPanel>
+                  <Border Width="34" Height="34" CornerRadius="9" Background="{StaticResource AccentSurface}" HorizontalAlignment="Left"><TextBlock Text="&#xE82F;" Style="{StaticResource IconGlyph}" FontSize="16" Foreground="{StaticResource Accent}"/></Border>
+                  <TextBlock Text="Explore an idea" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource PrimaryText}" Margin="0,14,0,0"/>
+                  <TextBlock Text="Shape it, test its assumptions and find a small way to try it." Style="{StaticResource HelperText}" FontSize="13" LineHeight="19" Foreground="{StaticResource SecondaryText}" Margin="0,4,0,0"/>
+                </StackPanel>
+              </Button>
+              <Button Style="{StaticResource ThinkingCard}" Tag="plan" Click="GuidedCard_Click" AutomationProperties.Name="Turn a goal into steps">
+                <StackPanel>
+                  <Border Width="34" Height="34" CornerRadius="9" Background="{StaticResource AccentSurface}" HorizontalAlignment="Left"><TextBlock Text="&#xE9D5;" Style="{StaticResource IconGlyph}" FontSize="16" Foreground="{StaticResource Accent}"/></Border>
+                  <TextBlock Text="Turn a goal into steps" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource PrimaryText}" Margin="0,14,0,0"/>
+                  <TextBlock Text="Break it down and find the first action worth taking." Style="{StaticResource HelperText}" FontSize="13" LineHeight="19" Foreground="{StaticResource SecondaryText}" Margin="0,4,0,0"/>
+                </StackPanel>
+              </Button>
+            </UniformGrid>
+          </StackPanel>
+        </ScrollViewer>
+
+        <Border x:Name="BusyOverlay" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,6" Background="{StaticResource SurfaceRaised}" BorderBrush="{StaticResource Separator}" BorderThickness="1" CornerRadius="14" Padding="14,7" Visibility="Collapsed">
+          <StackPanel Orientation="Horizontal">
+            <Ellipse Width="7" Height="7" Fill="{StaticResource Accent}" VerticalAlignment="Center">
+              <Ellipse.Triggers><EventTrigger RoutedEvent="Loaded"><BeginStoryboard><Storyboard RepeatBehavior="Forever" AutoReverse="True"><DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.35" Duration="0:0:0.7"/></Storyboard></BeginStoryboard></EventTrigger></Ellipse.Triggers>
+            </Ellipse>
+            <TextBlock x:Name="BusyText" Text="Thinking…" Foreground="{StaticResource SecondaryText}" FontSize="12" Margin="8,0,0,0"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Composer -->
+      <Border Grid.Row="2" Padding="32,4,32,14">
+        <StackPanel MaxWidth="760">
+          <Border x:Name="PromptSurface" Style="{StaticResource PromptShell}" BorderThickness="1" CornerRadius="16" Padding="6,6,8,8">
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <TextBox x:Name="PromptInput" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="48" MaxHeight="160" VerticalScrollBarVisibility="Auto" FontSize="15" KeyDown="PromptInput_KeyDown" TextChanged="PromptInput_TextChanged" Background="Transparent" BorderThickness="0" Padding="10,10" VerticalContentAlignment="Center" AutomationProperties.Name="Message">
+                <TextBox.Template><ControlTemplate TargetType="TextBox"><ScrollViewer x:Name="PART_ContentHost" Background="Transparent" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Auto"/></ControlTemplate></TextBox.Template>
+              </TextBox>
+              <TextBlock x:Name="PromptPlaceholder" Text="Write a thought or ask a question…" Foreground="{StaticResource TertiaryText}" FontSize="15" Margin="12,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+              <Button x:Name="SendButton" Grid.Column="1" Content="&#xE724;" Style="{StaticResource PrimaryButton}" FontFamily="Segoe Fluent Icons" FontSize="15" Width="38" Height="38" MinHeight="38" Padding="0" ToolTip="Send (Ctrl+Enter)" AutomationProperties.Name="Send message" Click="Send_Click" VerticalAlignment="Bottom"/>
+            </Grid>
+          </Border>
+          <Grid Margin="14,8,14,0">
+            <TextBlock FontSize="11" Foreground="{StaticResource TertiaryText}"><Run Text="Ctrl + Enter" FontWeight="SemiBold"/><Run Text=" to send"/></TextBlock>
+            <TextBlock FontSize="11" Foreground="{StaticResource TertiaryText}" HorizontalAlignment="Right"><Run Text="&#xE72E;" FontFamily="Segoe Fluent Icons"/><Run Text=" Chats stay on this device"/></TextBlock>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- In-window dialogs -->
+    <Grid x:Name="OverlayHost" Grid.ColumnSpan="2" Panel.ZIndex="100" Background="{StaticResource Scrim}" Visibility="Collapsed" MouseLeftButtonDown="OverlayHost_MouseLeftButtonDown">
+      <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24">
+        <!-- Shadow lives on a sibling so dialog text keeps crisp ClearType rendering -->
+        <Border CornerRadius="14" Background="{StaticResource SurfaceRaised}" IsHitTestVisible="False">
+          <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="8" Opacity="0.45" Color="#000000"/></Border.Effect>
+        </Border>
+        <Border x:Name="OverlayCard" Background="{StaticResource SurfaceRaised}" BorderBrush="{StaticResource SeparatorStrong}" BorderThickness="1" CornerRadius="14" Padding="6" MaxWidth="900" MaxHeight="790">
+          <ContentControl x:Name="OverlayContent"/>
+        </Border>
+      </Grid>
+    </Grid>
+  </Grid>
+</Window>

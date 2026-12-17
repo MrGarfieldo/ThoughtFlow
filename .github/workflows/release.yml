@@ -1,0 +1,53 @@
+# Builds ThoughtFlow.exe on GitHub and publishes it as a Release.
+# Trigger: push a version tag (git tag v1.2.0 && git push origin v1.2.0),
+# or run it by hand from the Actions tab.
+name: Build and release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to create or update (e.g. v1.1.0)'
+        required: true
+
+permissions:
+  contents: write   # needed to create the release and upload the exe
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Test
+        run: dotnet test tests/ThoughtFlow.Tests/ThoughtFlow.Tests.csproj -c Release
+
+      - name: Publish single-file exe
+        shell: pwsh
+        run: |
+          $version = $env:TAG.TrimStart('v')
+          dotnet publish ThoughtFlow.csproj -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:DebugType=none -p:DebugSymbols=false -p:Version=$version -o out
+          Get-ChildItem out
+
+      - name: Create or update the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view $env:TAG *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:TAG out/ThoughtFlow.exe --clobber
+          } else {
+            gh release create $env:TAG out/ThoughtFlow.exe --title "ThoughtFlow $env:TAG" `
+              --notes "Download **ThoughtFlow.exe** below and run it. No install needed: Windows 10/11 x64. It needs Ollama running on the same PC (https://ollama.com)."
+          }

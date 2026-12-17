@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 21 21" role="img" aria-labelledby="title">
+  <title id="title">ThoughtFlow logo</title>
+  <rect width="21" height="21" rx="4.5" fill="#272C47" />
+  <path d="M 4,15 C 6,6 12,3 18,5 C 15,7 14,10 14,13 C 11,11 8,12 4,15 Z" fill="#AAB6FF" />
+  <circle cx="17" cy="5.5" r="2" fill="#EDEEF1" />
+</svg>
